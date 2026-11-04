@@ -28,6 +28,10 @@ namespace PIMPapyrus {
 	std::vector<std::string> GetIniData(RE::StaticFunctionTag* base, std::int32_t level, std::string path, std::string section, std::string key) {
 		return PIMInternal::GetIniDataInternal(level, path, section, key);
 	}
+
+	std::vector<std::string> GetIniValues(RE::StaticFunctionTag* base, std::int32_t level, std::string path, std::string section, std::string key) {
+		return PIMInternal::GetIniValuesInternal(level, path, section, key);
+	}
 	
 	std::string PullStringFromIni(RE::StaticFunctionTag* base, std::string path, std::string section, std::string key, std::string defaultValue) {
 		return PIMInternal::PullStringFromIniInternal(path, section, key, defaultValue);
@@ -73,6 +77,7 @@ namespace PIMPapyrus {
 		a_vm->RegisterFunction("ClearIniData", className, ClearIniData);
 		a_vm->RegisterFunction("DestroyIniData", className, DestroyIniData);
 		a_vm->RegisterFunction("GetIniData", className, GetIniData);
+		a_vm->RegisterFunction("GetIniValues", className, GetIniValues);
 
 		// pullers
 		a_vm->RegisterFunction("PullStringFromIni", className, PullStringFromIni);

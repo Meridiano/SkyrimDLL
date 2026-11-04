@@ -1,12 +1,12 @@
 -- set minimum xmake version
-set_xmakever("2.8.2")
+set_xmakever("3.0.0")
 
 -- includes
 includes("lib/commonlibsse-ng")
 
 -- set project
 set_project("PapyrusIniManipulator")
-set_version("1.9.9")
+set_version("1.10.0")
 set_license("GPL-3.0")
 
 -- set defaults

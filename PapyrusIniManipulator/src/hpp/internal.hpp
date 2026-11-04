@@ -92,6 +92,35 @@ namespace PIMInternal {
 		return result;
 	}
 
+	std::vector<std::string> GetIniValuesInternal(std::int32_t level, std::string path, std::string section, std::string key) {
+		std::vector<std::string> result;
+		mINI::INIFile file(path);
+		mINI::INIStructure ini;
+		if (file.read(ini)) {
+			if (level == 0) {
+				for (auto [section, map] : ini) {
+					for (auto [key, value] : map) {
+						value = (useTranslation ? GetTranslation(value) : value);
+						result.push_back(value);
+					}
+				}
+				return result;
+			} else if ((level == 1) && ini.has(section)) {
+				for (auto [key, value] : ini.get(section)) {
+					value = (useTranslation ? GetTranslation(value) : value);
+					result.push_back(value);
+				}
+				return result;
+			} else if ((level == 2) && ini.has(section) && ini.get(section).has(key)) {
+				std::string value = ini.get(section).get(key);
+				value = (useTranslation ? GetTranslation(value) : value);
+				result.push_back(value);
+				return result;
+			}
+		}
+		return result;
+	}
+
 	std::string PullStringFromIniInternal(std::string path, std::string section, std::string key, std::string defaultValue) {
 		mINI::INIFile file(path);
 		mINI::INIStructure ini;
