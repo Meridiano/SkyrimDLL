@@ -28,6 +28,6 @@ SKSEPluginLoad(const SKSE::LoadInterface* a_skse) {
 		MODULE.version().string(".")
 	);
 
-	SKSE::AllocTrampoline(128);
+	SKSE::AllocTrampoline(16);
 	return InitMessaging();
 }

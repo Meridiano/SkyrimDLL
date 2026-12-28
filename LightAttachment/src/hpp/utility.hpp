@@ -13,37 +13,43 @@ namespace LiAtUtility {
 		return (value != 0.0);
 	}
 
-	void GetObjectsByName(RE::NiAVObject* obj, RE::BSFixedString name, std::set<RE::NiAVObject*>& result) {
-		if (obj && obj->name == name) result.insert(obj);
-		auto node = obj ? obj->AsNode() : nullptr;
-		if (node)
-			for (auto child : node->children)
-				GetObjectsByName(child.get(), name, result);
+	void GetObjectsByName(RE::NiAVObject* obj, auto& names, auto& result) {
+		if (obj) {
+			for (auto& name : names) if (obj->name == name) {
+				result.insert(obj);
+				break;
+			}
+			auto node = obj->AsNode();
+			if (node) for (auto& child : node->children) GetObjectsByName(child.get(), names, result);
+		}
 	}
 
 	void ProcessLight(RE::PlayerCharacter* player) {
+		static std::vector<RE::BSFixedString> names = {
+			"AttachLight",
+			"NPC L MagicNode [LMag]",
+			"NPC R MagicNode [RMag]"
+		};
 		std::set<RE::NiAVObject*> lights;
-		GetObjectsByName(player->Get3D(true), "AttachLight", lights);
-		for (auto light : lights) {
-			if (auto lightNode = light->AsNode(); lightNode) {
-				if (auto& lightChildren = lightNode->children; lightChildren.size()) {
-					if (auto lightObject = lightChildren[0].get(); lightObject) {
-						// get node data
-						auto nodeT = lightNode->world.translate;
-						auto nodeS = lightNode->world.scale;
-						auto vNode = nodeT * nodeS;
-						// get object data
-						auto vObject = lightObject->world.translate * lightObject->world.scale;
-						// check for difference
-						bool varA = (vNode - vObject).Length() > 0.5F;
-						bool varB = vNode.Length() + vObject.Length() < 0.5F;
-						if (varA || varB) {
-							// push
-							lightObject->world.translate = nodeT;
-							lightObject->world.scale = nodeS;
-							// update
-							lightObject->Update(updateData);
-						}
+		GetObjectsByName(player->Get3D(true), names, lights);
+		for (auto light : lights) if (auto lightNode = light->AsNode(); lightNode) {
+			for (auto& child : lightNode->children) if (auto lightObject = child.get(); lightObject) {
+				if (std::string name = lightObject->name.data(); name.ends_with(" PtLight")) {
+					// get node data
+					auto nodeT = lightNode->world.translate;
+					auto nodeS = lightNode->world.scale;
+					auto vNode = nodeT * nodeS;
+					// get object data
+					auto vObject = lightObject->world.translate * lightObject->world.scale;
+					// check for difference
+					bool varA = (vNode - vObject).Length() > 0.5F;
+					bool varB = vNode.Length() + vObject.Length() < 0.5F;
+					if (varA || varB) {
+						// push
+						lightObject->world.translate = nodeT;
+						lightObject->world.scale = nodeS;
+						// update
+						lightObject->Update(updateData);
 					}
 				}
 			}

@@ -34,13 +34,16 @@ namespace LiAtHooks {
 	};
 
 	void MessageListener(SKSE::MessagingInterface::Message* a_msg) {
-		if (a_msg->type == SKSE::MessagingInterface::kPostLoad) {
-			UpdateHook::Install();
-		} else if (a_msg->type == SKSE::MessagingInterface::kDataLoaded) {
-			player = RE::PlayerCharacter::GetSingleton();
-			if (player) logs::info("PlayerCharacter = {:X}", (std::uint64_t)player);
-			else stl::report_and_fail("Error: PlayerCharacter not found");
-		} else return;
+		switch (a_msg->type) {
+			case SKSE::MessagingInterface::kPostLoad:
+				UpdateHook::Install();
+				break;
+			case SKSE::MessagingInterface::kDataLoaded:
+				player = RE::PlayerCharacter::GetSingleton();
+				if (player) logs::info("PlayerCharacter = {:X}", (std::uint64_t)player);
+				else stl::report_and_fail("Error: PlayerCharacter not found");
+				break;
+		}
 	}
 
 }
